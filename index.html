@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tu espacio, Cata</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sage: #8FAF8A;
+    --sage-light: #E8F0E6;
+    --sage-dark: #4A6B45;
+    --cream: #FAF8F3;
+    --warm: #F0EBE1;
+    --text: #2C2B28;
+    --text-muted: #7A7870;
+    --accent: #C17F5A;
+    --accent-light: #F5E8DC;
+    --white: #FFFFFF;
+    --border: rgba(44,43,40,0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; }
+
+  header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo { font-family: 'Playfair Display', serif; font-size: 1.4rem; color: var(--sage-dark); letter-spacing: -0.02em; }
+  .logo span { font-style: italic; color: var(--accent); }
+  nav { display: flex; gap: 1.5rem; }
+  nav a { text-decoration: none; color: var(--text-muted); font-size: 0.85rem; font-weight: 400; transition: color 0.2s; cursor: pointer; }
+  nav a:hover, nav a.active { color: var(--sage-dark); }
+
+  .section { display: none; animation: fadeIn 0.35s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .page-wrap { max-width: 680px; margin: 0 auto; padding: 2rem 2rem 5rem; }
+
+  /* HERO */
+  .hero { padding: 4rem 2rem 2rem; max-width: 680px; margin: 0 auto; text-align: center; }
+  .hero-eyebrow { font-size: 0.78rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--sage); font-weight: 500; margin-bottom: 1.25rem; }
+  .hero h1 { font-family: 'Playfair Display', serif; font-size: 2.8rem; font-weight: 400; line-height: 1.2; color: var(--text); margin-bottom: 1.25rem; letter-spacing: -0.03em; }
+  .hero h1 em { font-style: italic; color: var(--sage-dark); }
+  .hero p { font-size: 1rem; color: var(--text-muted); line-height: 1.8; max-width: 480px; margin: 0 auto 2rem; }
+  .date-badge { display: inline-flex; align-items: center; background: var(--sage-light); color: var(--sage-dark); padding: 0.45rem 1.2rem; border-radius: 2rem; font-size: 0.82rem; font-weight: 500; }
+
+  .section-label { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); font-weight: 500; margin-bottom: 1.25rem; }
+
+  /* CARDS */
+  .card { background: var(--white); border: 1px solid var(--border); border-radius: 1.5rem; padding: 2rem; margin-bottom: 1.25rem; }
+  .card-sm { background: var(--white); border: 1px solid var(--border); border-radius: 1.25rem; padding: 1.25rem; margin-bottom: 1rem; }
+
+  /* MESSAGE */
+  .message-card { position: relative; overflow: hidden; }
+  .message-card::before { content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%; background: var(--sage); border-radius: 4px 0 0 4px; }
+  .message-quote { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-style: italic; line-height: 1.7; color: var(--text); margin-bottom: 0.85rem; }
+  .message-reflection { font-size: 0.88rem; color: var(--text-muted); line-height: 1.7; }
+  .btn { background: none; border: 1px solid var(--sage); color: var(--sage-dark); padding: 0.55rem 1.4rem; border-radius: 2rem; font-family: 'DM Sans', sans-serif; font-size: 0.83rem; font-weight: 500; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 0.4rem; }
+  .btn:hover { background: var(--sage-light); }
+  .btn-solid { background: var(--sage); border: none; color: white; }
+  .btn-solid:hover { background: var(--sage-dark); }
+
+  /* MOOD */
+  .mood-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.6rem; margin-bottom: 1.25rem; }
+  .mood-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+    padding: 0.85rem 0.5rem; border: 1.5px solid var(--border);
+    border-radius: 1rem; cursor: pointer; transition: all 0.2s;
+    background: var(--cream); font-family: 'DM Sans', sans-serif;
+  }
+  .mood-btn:hover { border-color: var(--sage); background: var(--sage-light); }
+  .mood-btn.selected { border-color: var(--sage-dark); background: var(--sage-light); }
+  .mood-btn .mood-emoji { font-size: 1.6rem; line-height: 1; }
+  .mood-btn .mood-label { font-size: 0.7rem; color: var(--text-muted); text-align: center; }
+  .mood-btn.selected .mood-label { color: var(--sage-dark); }
+  .mood-note-row { display: flex; gap: 0.6rem; margin-bottom: 1rem; }
+  .mood-note-row input {
+    flex: 1; padding: 0.6rem 1rem; border: 1px solid var(--border);
+    border-radius: 0.75rem; font-family: 'DM Sans', sans-serif; font-size: 0.88rem;
+    background: var(--cream); color: var(--text); outline: none; transition: border-color 0.2s;
+  }
+  .mood-note-row input:focus { border-color: var(--sage); }
+  .mood-saved-msg { font-size: 0.82rem; color: var(--sage-dark); padding: 0.5rem 0; display: none; }
+  .mood-saved-msg.show { display: block; }
+
+  /* CHART */
+  .chart-wrap { position: relative; height: 160px; margin-top: 0.5rem; }
+  .chart-canvas { width: 100%; height: 100%; }
+  .chart-empty { text-align: center; padding: 2.5rem 1rem; color: var(--text-muted); font-size: 0.88rem; font-style: italic; }
+  .mood-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-top: 1.25rem; }
+  .stat-box { background: var(--cream); border-radius: 1rem; padding: 1rem; text-align: center; }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--sage-dark); line-height: 1; margin-bottom: 0.3rem; }
+  .stat-label { font-size: 0.72rem; color: var(--text-muted); }
+  .mood-history { margin-top: 1.25rem; }
+  .history-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0; border-bottom: 1px solid var(--border); font-size: 0.83rem; }
+  .history-row:last-child { border-bottom: none; }
+  .history-date { color: var(--text-muted); min-width: 90px; }
+  .history-emoji { font-size: 1.1rem; }
+  .history-note { color: var(--text); flex: 1; }
+
+  /* BREATHING */
+  .breathing-card { background: var(--warm); }
+  .breathing-title { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+  .breath-circle { width: 90px; height: 90px; border-radius: 50%; background: var(--sage-light); border: 2px solid var(--sage); margin: 0 auto 1rem; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; color: var(--sage-dark); font-weight: 500; cursor: pointer; transition: transform 0.5s ease; }
+  .breath-circle.inhale { transform: scale(1.4); }
+  .breath-circle.exhale { transform: scale(1); }
+  .breath-instruction { font-size: 0.95rem; color: var(--sage-dark); font-weight: 500; height: 1.5rem; text-align: center; }
+
+  /* RECIPES */
+  .search-bar { display: flex; gap: 0.75rem; margin-bottom: 1.25rem; }
+  .search-bar input { flex: 1; padding: 0.7rem 1.2rem; border: 1px solid var(--border); border-radius: 2rem; font-family: 'DM Sans', sans-serif; font-size: 0.9rem; background: var(--white); color: var(--text); outline: none; transition: border-color 0.2s; }
+  .search-bar input:focus { border-color: var(--sage); }
+  .search-bar button { background: var(--sage-dark); border: none; color: white; padding: 0.7rem 1.4rem; border-radius: 2rem; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; font-weight: 500; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+  .search-bar button:hover { background: var(--sage); }
+  .filter-chips { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.75rem; }
+  .chip { background: var(--white); border: 1px solid var(--border); color: var(--text-muted); padding: 0.38rem 0.95rem; border-radius: 2rem; font-size: 0.78rem; cursor: pointer; transition: all 0.2s; }
+  .chip.selected, .chip:hover { background: var(--sage-light); border-color: var(--sage); color: var(--sage-dark); }
+  .recipes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 1.1rem; }
+  .recipe-card { background: var(--white); border: 1px solid var(--border); border-radius: 1.25rem; overflow: hidden; transition: transform 0.2s; cursor: pointer; text-decoration: none; display: block; color: inherit; }
+  .recipe-card:hover { transform: translateY(-2px); }
+  .recipe-img { width: 100%; height: 150px; object-fit: cover; display: block; background: var(--warm); }
+  .recipe-img-placeholder { width: 100%; height: 150px; background: var(--warm); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; }
+  .recipe-body { padding: 0.9rem 1.1rem; }
+  .recipe-title { font-size: 0.9rem; font-weight: 500; color: var(--text); margin-bottom: 0.45rem; line-height: 1.4; }
+  .recipe-meta { display: flex; gap: 0.6rem; font-size: 0.75rem; color: var(--text-muted); flex-wrap: wrap; margin-bottom: 0.4rem; }
+  .recipe-tag { background: var(--sage-light); color: var(--sage-dark); padding: 0.18rem 0.55rem; border-radius: 1rem; font-size: 0.7rem; font-weight: 500; }
+  .loading-msg { text-align: center; padding: 3rem; color: var(--text-muted); font-style: italic; grid-column: 1 / -1; }
+  .spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--sage-light); border-top-color: var(--sage); border-radius: 50%; animation: spin 0.7s linear infinite; margin-right: 0.4rem; vertical-align: middle; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* TIGRE */
+  .tigre-hero { display: flex; align-items: center; gap: 1.5rem; }
+  .tigre-avatar { width: 76px; height: 76px; border-radius: 50%; background: var(--warm); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: 2.3rem; flex-shrink: 0; }
+  .tigre-info h2 { font-family: 'Playfair Display', serif; font-size: 1.35rem; font-weight: 400; color: var(--text); margin-bottom: 0.25rem; }
+  .tigre-info p { font-size: 0.85rem; color: var(--text-muted); }
+  .food-input-row { display: flex; gap: 0.6rem; margin-bottom: 0.75rem; }
+  .food-input-row input { flex: 1; padding: 0.6rem 1rem; border: 1px solid var(--border); border-radius: 0.75rem; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; background: var(--cream); outline: none; transition: border-color 0.2s; color: var(--text); }
+  .food-input-row input:focus { border-color: var(--accent); }
+  .food-input-row button { background: var(--accent); border: none; color: white; padding: 0.6rem 1.1rem; border-radius: 0.75rem; font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+  .food-input-row button:hover { opacity: 0.85; }
+  .food-result { display: none; padding: 0.8rem 1rem; border-radius: 0.75rem; font-size: 0.85rem; margin-bottom: 0.5rem; }
+  .food-result.safe { background: var(--sage-light); color: var(--sage-dark); display: block; }
+  .food-result.danger { background: #FCEAEA; color: #9B2B2B; display: block; }
+  .food-result.caution { background: #FEF8EC; color: #7A5B00; display: block; }
+  .food-list { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.9rem; }
+  .food-pill { font-size: 0.75rem; padding: 0.28rem 0.75rem; border-radius: 1rem; }
+  .food-pill.bad { background: #FCEAEA; color: #9B2B2B; }
+  .food-pill.good { background: var(--sage-light); color: var(--sage-dark); }
+  .tips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+  .tip-icon { font-size: 1.3rem; margin-bottom: 0.5rem; }
+  .tip-title { font-size: 0.85rem; font-weight: 500; color: var(--text); margin-bottom: 0.35rem; }
+  .tip-body { font-size: 0.78rem; color: var(--text-muted); line-height: 1.6; }
+  .diary-row { display: flex; justify-content: space-between; align-items: center; padding: 0.7rem 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
+  .diary-row:last-child { border-bottom: none; }
+  .diary-label { color: var(--text-muted); }
+  .diary-row input { border: 1px solid var(--border); background: var(--cream); padding: 0.28rem 0.55rem; border-radius: 0.5rem; font-family: 'DM Sans', sans-serif; font-size: 0.78rem; color: var(--text); outline: none; }
+
+  footer { text-align: center; padding: 2.5rem 2rem; font-size: 0.78rem; color: var(--text-muted); border-top: 1px solid var(--border); }
+  footer span { color: var(--sage); }
+
+  @media (max-width: 480px) {
+    .hero h1 { font-size: 2.1rem; }
+    nav { gap: 1rem; }
+    nav a { font-size: 0.78rem; }
+    .tips-grid { grid-template-columns: 1fr; }
+    .tigre-hero { flex-direction: column; text-align: center; }
+    .mood-grid { grid-template-columns: repeat(5, 1fr); gap: 0.4rem; }
+    .mood-stats { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">tu espacio, <span>Cata.</span></div>
+  <nav>
+    <a class="active" onclick="showSection('home')">inicio</a>
+    <a onclick="showSection('mood')">ánimo</a>
+    <a onclick="showSection('recipes')">recetas</a>
+    <a onclick="showSection('tigre')">tigre</a>
+  </nav>
+</header>
+
+<!-- HOME -->
+<div id="home" class="section active">
+  <div class="hero">
+    <div class="hero-eyebrow">Hola, Catalina Jaramillo Giraldo</div>
+    <h1>Este espacio<br><em>es tuyo.</em></h1>
+    <p>Un lugar para recordar que la vida sigue, que va a ser muy buena, y que tienes todo lo que necesitas para vivirla bien.</p>
+    <div class="date-badge" id="today-badge"></div>
+  </div>
+
+  <div class="page-wrap">
+    <div class="section-label">Recordatorio del día</div>
+    <div class="card message-card">
+      <div class="message-quote" id="daily-quote"></div>
+      <div class="message-reflection" id="daily-reflection"></div>
+    </div>
+    <button class="btn" onclick="newMessage()" style="margin-bottom: 2rem;">
+      <span style="font-size:13px">↻</span> Otro recordatorio
+    </button>
+
+    <div class="section-label" style="margin-top:0.5rem;">Respira un momento, Cata</div>
+    <div class="card breathing-card" style="text-align:center;">
+      <div class="breathing-title">Un minuto solo para ti. Cuando estés lista, presiona comenzar.</div>
+      <div class="breath-circle" id="breathCircle">listo</div>
+      <div class="breath-instruction" id="breathInstruction"></div>
+      <button class="btn btn-solid" onclick="startBreathing()" id="breathBtn" style="margin-top:1rem;">Comenzar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MOOD -->
+<div id="mood" class="section">
+  <div class="page-wrap" style="padding-top: 2.5rem;">
+    <div class="section-label">¿Cómo estás hoy, Cata?</div>
+    <div class="card">
+      <div class="mood-grid" id="moodGrid">
+        <button class="mood-btn" data-val="1" onclick="selectMood(this)">
+          <span class="mood-emoji">😔</span>
+          <span class="mood-label">difícil</span>
+        </button>
+        <button class="mood-btn" data-val="2" onclick="selectMood(this)">
+          <span class="mood-emoji">😕</span>
+          <span class="mood-label">bajón</span>
+        </button>
+        <button class="mood-btn" data-val="3" onclick="selectMood(this)">
+          <span class="mood-emoji">😌</span>
+          <span class="mood-label">normal</span>
+        </button>
+        <button class="mood-btn" data-val="4" onclick="selectMood(this)">
+          <span class="mood-emoji">🙂</span>
+          <span class="mood-label">bien</span>
+        </button>
+        <button class="mood-btn" data-val="5" onclick="selectMood(this)">
+          <span class="mood-emoji">✨</span>
+          <span class="mood-label">genial</span>
+        </button>
+      </div>
+      <div class="mood-note-row">
+        <input type="text" id="moodNote" placeholder="¿Algo que quieras recordar de hoy? (opcional)" maxlength="120" />
+      </div>
+      <button class="btn btn-solid" onclick="saveMood()">Guardar de hoy</button>
+      <div class="mood-saved-msg" id="moodSavedMsg">✓ Guardado. Cada día cuenta, Cata.</div>
+    </div>
+
+    <div class="section-label" style="margin-top: 0.5rem;">Últimos 30 días</div>
+    <div class="card">
+      <div id="chartContainer">
+        <div class="chart-empty" id="chartEmpty">Aún no hay registros. Empieza hoy.</div>
+        <canvas class="chart-canvas" id="moodChart" style="display:none;"></canvas>
+      </div>
+      <div class="mood-stats" id="moodStats" style="display:none;">
+        <div class="stat-box">
+          <div class="stat-num" id="statDays">0</div>
+          <div class="stat-label">días registrados</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statAvg">—</div>
+          <div class="stat-label">ánimo promedio</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statStreak">0</div>
+          <div class="stat-label">días seguidos</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Historial reciente</div>
+    <div class="card" id="moodHistoryCard">
+      <div class="chart-empty">Aún sin registros.</div>
+    </div>
+  </div>
+</div>
+
+<!-- RECIPES -->
+<div id="recipes" class="section">
+  <div class="page-wrap" style="padding-top: 2.5rem;">
+    <div class="section-label">Recetas para Cata — sin gluten · sin lactosa</div>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Ej: quinoa bowl, pollo al horno..." onkeydown="if(event.key==='Enter') searchRecipes()" />
+      <button onclick="searchRecipes()">Buscar</button>
+    </div>
+    <div class="filter-chips">
+      <div class="chip selected" data-meal="breakfast" onclick="toggleChip(this)">Desayuno</div>
+      <div class="chip" data-meal="main course" onclick="toggleChip(this)">Almuerzo / Cena</div>
+      <div class="chip" data-meal="snack" onclick="toggleChip(this)">Snack</div>
+      <div class="chip" data-meal="salad" onclick="toggleChip(this)">Ensaladas</div>
+      <div class="chip" data-meal="soup" onclick="toggleChip(this)">Sopas</div>
+    </div>
+    <div class="recipes-grid" id="recipesGrid">
+      <div class="loading-msg">Elige una categoría o busca algo rico.</div>
+    </div>
+  </div>
+</div>
+
+<!-- TIGRE -->
+<div id="tigre" class="section">
+  <div class="page-wrap" style="padding-top: 2.5rem;">
+    <div class="section-label">El rincón de Tigre</div>
+    <div class="card">
+      <div class="tigre-hero">
+        <div class="tigre-avatar">🐾</div>
+        <div class="tigre-info">
+          <h2>Tigre</h2>
+          <p>Boston Terrier · El amor de Cata</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:0.9rem;font-weight:500;color:var(--text);margin-bottom:1rem;">¿Tigre puede comer...?</div>
+      <div class="food-input-row">
+        <input type="text" id="foodInput" placeholder="Ej: manzana, uvas, zanahoria..." onkeydown="if(event.key==='Enter') checkFood()" />
+        <button onclick="checkFood()">Revisar</button>
+      </div>
+      <div class="food-result" id="foodResult"></div>
+      <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:0.6rem;margin-top:1rem;">Referencia rápida</div>
+      <div class="food-list">
+        <span class="food-pill bad">🚫 uvas</span>
+        <span class="food-pill bad">🚫 chocolate</span>
+        <span class="food-pill bad">🚫 cebolla</span>
+        <span class="food-pill bad">🚫 ajo</span>
+        <span class="food-pill bad">🚫 aguacate</span>
+        <span class="food-pill bad">🚫 xilitol</span>
+        <span class="food-pill bad">🚫 macadamia</span>
+        <span class="food-pill good">✓ manzana</span>
+        <span class="food-pill good">✓ zanahoria</span>
+        <span class="food-pill good">✓ pepino</span>
+        <span class="food-pill good">✓ pollo cocido</span>
+        <span class="food-pill good">✓ arroz blanco</span>
+        <span class="food-pill good">✓ arándanos</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:0.9rem;font-weight:500;color:var(--text);margin-bottom:1rem;">Diario de salud de Tigre</div>
+      <div class="diary-row"><span class="diary-label">Última vacuna</span><input type="date" id="d-vaccine" onchange="saveDiary()" /></div>
+      <div class="diary-row"><span class="diary-label">Última desparasitación</span><input type="date" id="d-deworm" onchange="saveDiary()" /></div>
+      <div class="diary-row"><span class="diary-label">Próxima cita vet</span><input type="date" id="d-vet" onchange="saveDiary()" /></div>
+      <div class="diary-row"><span class="diary-label">Peso actual</span><input type="text" id="d-weight" placeholder="ej: 9 kg" style="width:80px;" onchange="saveDiary()" /></div>
+    </div>
+
+    <div class="section-label">Cuidados especiales — Boston Terrier</div>
+    <div class="tips-grid">
+      <div class="card-sm"><div class="tip-icon">🌡️</div><div class="tip-title">Calor y respiración</div><div class="tip-body">Evita paseos largos al mediodía. Los braquicéfalos se agotan rápido con el calor.</div></div>
+      <div class="card-sm"><div class="tip-icon">👁️</div><div class="tip-title">Protección ocular</div><div class="tip-body">Sus ojos prominentes son sensibles. Cuida que no se frote contra superficies ásperas.</div></div>
+      <div class="card-sm"><div class="tip-icon">🧴</div><div class="tip-title">Pliegues de la cara</div><div class="tip-body">Limpia suavemente 2–3 veces por semana con gasa húmeda para evitar irritaciones.</div></div>
+      <div class="card-sm"><div class="tip-icon">🏃</div><div class="tip-title">Ejercicio</div><div class="tip-body">30 min diarios es suficiente. Prefiere mañana o tarde cuando refresca.</div></div>
+    </div>
+  </div>
+</div>
+
+<footer>hecho con <span>♡</span> para Catalina Jaramillo Giraldo · tu espacio de bienestar</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+const SPOONACULAR_KEY = '5056cf1bd5944c8eb07651c88e135aaa';
+
+/* ── STORAGE (localStorage → swap for Supabase later) ──────────────── */
+const DB = {
+  getMoods() { try { return JSON.parse(localStorage.getItem('cata_moods') || '{}'); } catch { return {}; } },
+  saveMoods(d) { localStorage.setItem('cata_moods', JSON.stringify(d)); },
+  getDiary() { try { return JSON.parse(localStorage.getItem('cata_diary') || '{}'); } catch { return {}; } },
+  saveDiary(d) { localStorage.setItem('cata_diary', JSON.stringify(d)); }
+};
+
+/* ── MESSAGES ───────────────────────────────────────────────────────── */
+const messages = [
+  { quote: "La vida no se pausa, sigue escribiéndose. Y la próxima página es tuya, Cata.", reflection: "No tienes que tenerlo todo claro hoy. Solo seguir." },
+  { quote: "Eres más fuerte de lo que crees, más inteligente de lo que dudas.", reflection: "La fuerza no siempre se ve, pero está ahí contigo." },
+  { quote: "Sanar no es olvidar. Es aprender a cargar las cosas de manera diferente.", reflection: "Date el tiempo que necesitas, sin culpa." },
+  { quote: "El cuidado propio no es egoísmo. Es el acto más generoso que puedes tener contigo misma.", reflection: "Cuidarte a ti es cuidar todo lo que te importa." },
+  { quote: "Hay una versión de ti que ya está del otro lado. Camina hacia ella.", reflection: "Cada paso cuenta, aunque no lo parezca." },
+  { quote: "La inteligencia no es solo saber. Es también saber cómo seguir cuando es difícil.", reflection: "Y en eso, eres muy buena." },
+  { quote: "Tigre sabe algo que a veces olvidamos: vivir en el presente.", reflection: "Hoy, este momento, es suficiente." },
+  { quote: "No tienes que ser perfecta. Solo tienes que ser tú, con todo lo que eso implica.", reflection: "Eso ya es bastante, Cata." },
+  { quote: "Cada mañana es una invitación. No una obligación.", reflection: "Acepta la tuya a tu propio ritmo." },
+  { quote: "Las cosas buenas no te buscan cuando estás lista. Te encuentran mientras construyes.", reflection: "Sigue construyendo." },
+  { quote: "Tu historia no termina aquí. Está apenas encontrando su mejor capítulo.", reflection: "Lo mejor todavía no ha pasado." },
+  { quote: "Tienes la inteligencia para entender el proceso y la fuerza para vivirlo.", reflection: "Ambas cosas al mismo tiempo. Eso es poderoso." }
+];
+let msgIndex = new Date().getDate() % messages.length;
+function showMessage() {
+  const m = messages[msgIndex];
+  document.getElementById('daily-quote').textContent = '\u201c' + m.quote + '\u201d';
+  document.getElementById('daily-reflection').textContent = m.reflection;
+}
+function newMessage() { msgIndex = (msgIndex + 1) % messages.length; showMessage(); }
+showMessage();
+
+const now = new Date();
+document.getElementById('today-badge').textContent = now.toLocaleDateString('es-ES', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+/* ── MOOD ───────────────────────────────────────────────────────────── */
+const EMOJIS = { 1:'😔', 2:'😕', 3:'😌', 4:'🙂', 5:'✨' };
+const LABELS = { 1:'difícil', 2:'bajón', 3:'normal', 4:'bien', 5:'genial' };
+let selectedMood = null;
+
+function selectMood(btn) {
+  document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  selectedMood = parseInt(btn.dataset.val);
+}
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function saveMood() {
+  if (!selectedMood) { alert('Elige cómo te sientes primero, Cata.'); return; }
+  const moods = DB.getMoods();
+  moods[todayKey()] = { val: selectedMood, note: document.getElementById('moodNote').value.trim() };
+  DB.saveMoods(moods);
+  const msg = document.getElementById('moodSavedMsg');
+  msg.classList.add('show');
+  setTimeout(() => msg.classList.remove('show'), 3000);
+  renderMoodChart();
+  renderMoodHistory();
+}
+
+let chartInstance = null;
+function renderMoodChart() {
+  const moods = DB.getMoods();
+  const keys = Object.keys(moods).sort().slice(-30);
+  if (keys.length === 0) {
+    document.getElementById('chartEmpty').style.display = 'block';
+    document.getElementById('moodChart').style.display = 'none';
+    document.getElementById('moodStats').style.display = 'none';
+    return;
+  }
+  document.getElementById('chartEmpty').style.display = 'none';
+  document.getElementById('moodChart').style.display = 'block';
+  document.getElementById('moodStats').style.display = 'grid';
+
+  const labels = keys.map(k => {
+    const [,m,d] = k.split('-');
+    return `${parseInt(d)}/${parseInt(m)}`;
+  });
+  const data = keys.map(k => moods[k].val);
+
+  const avg = (data.reduce((a,b) => a+b, 0) / data.length).toFixed(1);
+  document.getElementById('statDays').textContent = keys.length;
+  document.getElementById('statAvg').textContent = EMOJIS[Math.round(parseFloat(avg))];
+
+  let streak = 0;
+  const today = todayKey();
+  for (let i = 0; i < 60; i++) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const k = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    if (moods[k]) streak++;
+    else if (i > 0) break;
+  }
+  document.getElementById('statStreak').textContent = streak;
+
+  const ctx = document.getElementById('moodChart').getContext('2d');
+  if (chartInstance) chartInstance.destroy();
+  chartInstance = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        borderColor: '#8FAF8A',
+        backgroundColor: 'rgba(143,175,138,0.12)',
+        borderWidth: 2,
+        pointBackgroundColor: data.map(v => v >= 4 ? '#4A6B45' : v <= 2 ? '#C17F5A' : '#8FAF8A'),
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        tension: 0.4,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          min: 1, max: 5, stepSize: 1,
+          ticks: {
+            callback: v => EMOJIS[v] || '',
+            font: { size: 14 }
+          },
+          grid: { color: 'rgba(44,43,40,0.06)' }
+        },
+        x: {
+          ticks: { font: { size: 11 }, color: '#7A7870' },
+          grid: { display: false }
+        }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            title: (items) => {
+              const k = keys[items[0].dataIndex];
+              return k;
+            },
+            label: (item) => {
+              const entry = moods[keys[item.dataIndex]];
+              const base = EMOJIS[entry.val] + ' ' + LABELS[entry.val];
+              return entry.note ? base + ' — ' + entry.note : base;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+function renderMoodHistory() {
+  const moods = DB.getMoods();
+  const keys = Object.keys(moods).sort().reverse().slice(0, 7);
+  const card = document.getElementById('moodHistoryCard');
+  if (keys.length === 0) {
+    card.innerHTML = '<div class="chart-empty">Aún sin registros.</div>';
+    return;
+  }
+  card.innerHTML = keys.map(k => {
+    const entry = moods[k];
+    const [y,m,d] = k.split('-');
+    const dateStr = new Date(parseInt(y), parseInt(m)-1, parseInt(d))
+      .toLocaleDateString('es-ES', { weekday:'short', day:'numeric', month:'short' });
+    return `<div class="history-row">
+      <span class="history-date">${dateStr}</span>
+      <span class="history-emoji">${EMOJIS[entry.val]}</span>
+      <span class="history-note">${entry.note || LABELS[entry.val]}</span>
+    </div>`;
+  }).join('');
+}
+
+/* ── BREATHING ──────────────────────────────────────────────────────── */
+let breathTimer = null, breathCount = 0;
+function startBreathing() {
+  if (breathTimer) { clearTimeout(breathTimer); breathTimer = null; }
+  breathCount = 0;
+  document.getElementById('breathBtn').style.display = 'none';
+  runBreath();
+}
+function runBreath() {
+  const circle = document.getElementById('breathCircle');
+  const instr = document.getElementById('breathInstruction');
+  const phases = [
+    { label:'Inhala...', cls:'inhale', dur:4000 },
+    { label:'Sostén.', cls:'hold', dur:4000 },
+    { label:'Exhala...', cls:'exhale', dur:6000 }
+  ];
+  const p = phases[breathCount % 3];
+  circle.className = 'breath-circle ' + p.cls;
+  circle.textContent = p.label.replace('...','').replace('.','');
+  instr.textContent = p.label;
+  breathCount++;
+  if (breathCount <= 9) {
+    breathTimer = setTimeout(runBreath, p.dur);
+  } else {
+    circle.className = 'breath-circle'; circle.textContent = 'listo';
+    instr.textContent = '¿Cómo te sientes, Cata?';
+    const btn = document.getElementById('breathBtn');
+    btn.textContent = 'Repetir'; btn.style.display = 'inline-flex';
+  }
+}
+
+/* ── RECIPES ────────────────────────────────────────────────────────── */
+let activeMeal = 'breakfast';
+function toggleChip(el) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  activeMeal = el.dataset.meal;
+  fetchRecipes(document.getElementById('searchInput').value.trim() || 'healthy', activeMeal);
+}
+function searchRecipes() {
+  fetchRecipes(document.getElementById('searchInput').value.trim() || 'healthy', activeMeal);
+}
+async function fetchRecipes(query, mealType) {
+  const grid = document.getElementById('recipesGrid');
+  grid.innerHTML = '<div class="loading-msg"><span class="spinner"></span> Buscando recetas para ti...</div>';
+  try {
+    const url = `https://api.spoonacular.com/recipes/complexSearch?query=${encodeURIComponent(query)}&type=${encodeURIComponent(mealType)}&intolerances=gluten,dairy&number=6&addRecipeInformation=true&apiKey=${SPOONACULAR_KEY}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (!data.results || data.results.length === 0) {
+      grid.innerHTML = '<div class="loading-msg">No encontramos recetas. Prueba con otra palabra.</div>';
+      return;
+    }
+    grid.innerHTML = data.results.map(r => `
+      <a class="recipe-card" href="https://spoonacular.com/recipes/${r.title.toLowerCase().replace(/\s+/g,'-')}-${r.id}" target="_blank" rel="noopener">
+        ${r.image ? `<img class="recipe-img" src="${r.image}" alt="${r.title}" loading="lazy" />` : `<div class="recipe-img-placeholder">🍽️</div>`}
+        <div class="recipe-body">
+          <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-bottom:0.5rem;"><span class="recipe-tag">sin gluten</span><span class="recipe-tag">sin lactosa</span></div>
+          <div class="recipe-title">${r.title}</div>
+          <div class="recipe-meta">
+            ${r.readyInMinutes ? `<span>⏱ ${r.readyInMinutes} min</span>` : ''}
+            ${r.servings ? `<span>${r.servings} porciones</span>` : ''}
+          </div>
+        </div>
+      </a>`).join('');
+  } catch(e) {
+    grid.innerHTML = '<div class="loading-msg">Error al conectar con las recetas. Intenta de nuevo.</div>';
+  }
+}
+fetchRecipes('healthy breakfast', 'breakfast');
+
+/* ── TIGRE DIARY ────────────────────────────────────────────────────── */
+function saveDiary() {
+  DB.saveDiary({
+    vaccine: document.getElementById('d-vaccine').value,
+    deworm:  document.getElementById('d-deworm').value,
+    vet:     document.getElementById('d-vet').value,
+    weight:  document.getElementById('d-weight').value
+  });
+}
+function loadDiary() {
+  const d = DB.getDiary();
+  if (d.vaccine) document.getElementById('d-vaccine').value = d.vaccine;
+  if (d.deworm)  document.getElementById('d-deworm').value  = d.deworm;
+  if (d.vet)     document.getElementById('d-vet').value     = d.vet;
+  if (d.weight)  document.getElementById('d-weight').value  = d.weight;
+}
+
+/* ── FOOD CHECKER ───────────────────────────────────────────────────── */
+const foodData = {
+  danger:  ['uvas','chocolate','cebolla','ajo','aguacate','xilitol','macadamia','pasas','nuez moscada','alcohol','café','cafeína'],
+  caution: ['mango','melocotón','cereza','tomate','leche','queso','atún','salmón'],
+  safe:    ['manzana','zanahoria','pepino','pollo','arroz','arándanos','sandía','brócoli','espinaca','pera','calabaza','batata','melón']
+};
+function checkFood() {
+  const input = document.getElementById('foodInput').value.toLowerCase().trim();
+  const result = document.getElementById('foodResult');
+  if (!input) return;
+  result.className = 'food-result';
+  if (foodData.danger.some(f => input.includes(f) || f.includes(input))) {
+    result.className = 'food-result danger';
+    result.textContent = '🚫 ¡Cuidado! "' + input + '" puede ser tóxico para Tigre. Mejor evitarlo.';
+  } else if (foodData.caution.some(f => input.includes(f) || f.includes(input))) {
+    result.className = 'food-result caution';
+    result.textContent = '⚠️ "' + input + '" solo en pequeñas cantidades. Consulta con el veterinario.';
+  } else if (foodData.safe.some(f => input.includes(f) || f.includes(input))) {
+    result.className = 'food-result safe';
+    result.textContent = '✓ "' + input + '" es seguro para Tigre en moderación.';
+  } else {
+    result.className = 'food-result caution';
+    result.textContent = '🔍 No tenemos datos sobre "' + input + '". Consulta con el veterinario ante la duda.';
+  }
+}
+
+/* ── NAV ────────────────────────────────────────────────────────────── */
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const idx = { home:0, mood:1, recipes:2, tigre:3 };
+  document.querySelectorAll('nav a')[idx[id]].classList.add('active');
+}
+
+/* ── INIT ───────────────────────────────────────────────────────────── */
+loadDiary();
+renderMoodChart();
+renderMoodHistory();
+</script>
+</body>
+</html>
